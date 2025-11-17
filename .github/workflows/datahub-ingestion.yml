@@ -1,0 +1,29 @@
+
+name: DataHub Schema Ingestion
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'models/**'
+      - 'schemas/**'
+  pull_request:
+    branches: [main]
+
+jobs:
+  detect-changes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          fetch-depth: 2
+      
+      - name: Detect structure changes
+        run: |
+          echo "Files changed:"
+          git diff --name-only HEAD^ HEAD | grep -E "(models|schemas)" || echo "No structure changes"
+      
+      - name: Extract schema definitions
+        run: |
+          echo "Extracting schemas from Python files..."
+          find models -name "*.py" -exec echo "Found: {}" \;
